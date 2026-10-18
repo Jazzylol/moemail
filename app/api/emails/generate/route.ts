@@ -92,16 +92,16 @@ export async function POST(request: Request) {
       .values(emailData)
       .returning({ id: emails.id, address: emails.address })
 
-    // 调试用：UI 创建（无 X-API-Key）时 await 调 toolbox，把全过程塞响应里方便 devtools 直接看
-    // password=moemail 的 emailId；rtExpiresAt=这次创建的实际过期时间戳（毫秒），toolbox 写 email_stock.rt_expires_at
-    const toolboxDebug = request.headers.get("X-API-Key")
-      ? { skipped: "x-api-key" }
-      : await notifyToolboxEmailStock(result[0].address, result[0].id, expires.getTime())
+    // 回写 toolbox email_stock（不阻塞响应）；API Key 调用方自行维护库存，跳过
+    if (!request.headers.get("X-API-Key")) {
+      getRequestContext().ctx.waitUntil(
+        notifyToolboxEmailStock(result[0].address, result[0].id, expires.getTime())
+      )
+    }
 
     return NextResponse.json({
       id: result[0].id,
       email: result[0].address,
-      __toolboxDebug: toolboxDebug,
     })
   } catch (error) {
     console.error('Failed to generate email:', error)

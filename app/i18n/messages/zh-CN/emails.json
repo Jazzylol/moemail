@@ -29,7 +29,9 @@
     "deleteFailed": "删除邮箱失败",
     "error": "错误",
     "success": "成功",
-    "otherUser": "别人"
+    "otherUser": "别人",
+    "viewList": "平铺视图",
+    "viewByDomain": "按域名分组"
   },
   "create": {
     "title": "创建邮箱",

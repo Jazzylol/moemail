@@ -29,7 +29,9 @@
     "deleteFailed": "刪除郵箱失敗",
     "error": "錯誤",
     "success": "成功",
-    "otherUser": "別人"
+    "otherUser": "別人",
+    "viewList": "平鋪檢視",
+    "viewByDomain": "按網域分組"
   },
   "create": {
     "title": "建立郵箱",

@@ -29,7 +29,9 @@
     "deleteFailed": "メールボックスの削除に失敗しました",
     "error": "エラー",
     "success": "成功",
-    "otherUser": "他人"
+    "otherUser": "他人",
+    "viewList": "リスト表示",
+    "viewByDomain": "ドメイン別に表示"
   },
   "create": {
     "title": "メールボックスを作成",

@@ -29,7 +29,9 @@
     "deleteFailed": "Failed to delete email",
     "error": "Error",
     "success": "Success",
-    "otherUser": "Other"
+    "otherUser": "Other",
+    "viewList": "List view",
+    "viewByDomain": "Group by domain"
   },
   "create": {
     "title": "Create Email",

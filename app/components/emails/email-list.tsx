@@ -1,11 +1,11 @@
 "use client"
 
-import { useEffect, useState } from "react"
+import { useEffect, useMemo, useState } from "react"
 import { useSession } from "next-auth/react"
 import { useTranslations } from "next-intl"
 import { CreateDialog } from "./create-dialog"
 import { ShareDialog } from "./share-dialog"
-import { Mail, RefreshCw, Trash2 } from "lucide-react"
+import { Mail, RefreshCw, Trash2, List, FolderTree, ChevronRight, ChevronDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 import { Button } from "@/components/ui/button"
 import { useThrottle } from "@/hooks/use-throttle"
@@ -45,6 +45,37 @@ interface EmailResponse {
   total: number
 }
 
+type ViewMode = "list" | "domain"
+const VIEW_MODE_KEY = "moemail:email-list-view"
+
+interface DomainGroup {
+  domain: string
+  emails: Email[]
+}
+
+// 按域名分组：域名按字母序；组内 admin@ 置顶，其余按创建时间倒序
+function groupByDomain(list: Email[]): DomainGroup[] {
+  const map = new Map<string, Email[]>()
+  for (const email of list) {
+    const domain = email.address.split("@")[1] || ""
+    const arr = map.get(domain)
+    if (arr) arr.push(email)
+    else map.set(domain, [email])
+  }
+  const isAdmin = (e: Email) => e.address.split("@")[0].toLowerCase() === "admin"
+  const createdAt = (e: Email) => new Date(e.createdAt).getTime()
+  return [...map.entries()]
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([domain, items]) => ({
+      domain,
+      emails: [...items].sort((a, b) => {
+        const adminDiff = Number(isAdmin(b)) - Number(isAdmin(a))
+        if (adminDiff !== 0) return adminDiff
+        return createdAt(b) - createdAt(a)
+      }),
+    }))
+}
+
 export function EmailList({ onEmailSelect, selectedEmailId }: EmailListProps) {
   const { data: session } = useSession()
   const { config } = useConfig()
@@ -59,6 +90,20 @@ export function EmailList({ onEmailSelect, selectedEmailId }: EmailListProps) {
   const [total, setTotal] = useState(0)
   const [emailToDelete, setEmailToDelete] = useState<Email | null>(null)
   const { toast } = useToast()
+  // 视图模式：list=平铺（默认）；domain=按域名分组折叠（默认全部折叠）
+  const [viewMode, setViewMode] = useState<ViewMode>("list")
+  const [expandedDomains, setExpandedDomains] = useState<Set<string>>(new Set())
+  const [loadingAll, setLoadingAll] = useState(false)
+
+  useEffect(() => {
+    const saved = window.localStorage.getItem(VIEW_MODE_KEY)
+    if (saved === "domain" || saved === "list") setViewMode(saved)
+  }, [])
+
+  const switchViewMode = (mode: ViewMode) => {
+    setViewMode(mode)
+    window.localStorage.setItem(VIEW_MODE_KEY, mode)
+  }
 
   const fetchEmails = async (cursor?: string) => {
     try {
@@ -68,7 +113,7 @@ export function EmailList({ onEmailSelect, selectedEmailId }: EmailListProps) {
       }
       const response = await fetch(url)
       const data = await response.json() as EmailResponse
-      
+
       if (!cursor) {
         const newEmails = data.emails
         const oldEmails = emails
@@ -106,7 +151,8 @@ export function EmailList({ onEmailSelect, selectedEmailId }: EmailListProps) {
   }
 
   const handleScroll = useThrottle((e: React.UIEvent<HTMLDivElement>) => {
-    if (loadingMore) return
+    // 域名模式会一次拉全，不需要滚动加载
+    if (loadingMore || viewMode === "domain") return
 
     const { scrollHeight, scrollTop, clientHeight } = e.currentTarget
     const threshold = clientHeight * 1.5
@@ -121,6 +167,50 @@ export function EmailList({ onEmailSelect, selectedEmailId }: EmailListProps) {
   useEffect(() => {
     if (session) fetchEmails()
   }, [session])
+
+  // 域名模式需要完整列表才能分组：把剩余分页一次拉完
+  useEffect(() => {
+    if (viewMode !== "domain" || loading || loadingAll || !nextCursor) return
+    let cancelled = false
+    const loadRest = async () => {
+      setLoadingAll(true)
+      let cursor: string | null = nextCursor
+      const collected: Email[] = []
+      try {
+        while (cursor && !cancelled) {
+          const url = new URL("/api/emails", window.location.origin)
+          url.searchParams.set("cursor", cursor)
+          const data = await (await fetch(url)).json() as EmailResponse
+          collected.push(...data.emails)
+          cursor = data.nextCursor
+        }
+        if (!cancelled) {
+          setEmails(prev => {
+            const seen = new Set(prev.map(e => e.id))
+            return [...prev, ...collected.filter(e => !seen.has(e.id))]
+          })
+          setNextCursor(null)
+        }
+      } catch (error) {
+        console.error("Failed to load all emails:", error)
+      } finally {
+        if (!cancelled) setLoadingAll(false)
+      }
+    }
+    loadRest()
+    return () => { cancelled = true }
+  }, [viewMode, loading, nextCursor]) // eslint-disable-line react-hooks/exhaustive-deps
+
+  const domainGroups = useMemo(() => groupByDomain(emails), [emails])
+
+  const toggleDomain = (domain: string) => {
+    setExpandedDomains(prev => {
+      const next = new Set(prev)
+      if (next.has(domain)) next.delete(domain)
+      else next.add(domain)
+      return next
+    })
+  }
 
   const handleDelete = async (email: Email) => {
     try {
@@ -145,7 +235,7 @@ export function EmailList({ onEmailSelect, selectedEmailId }: EmailListProps) {
         title: t("success"),
         description: t("deleteSuccess")
       })
-      
+
       if (selectedEmailId === email.id) {
         onEmailSelect(null)
       }
@@ -159,6 +249,48 @@ export function EmailList({ onEmailSelect, selectedEmailId }: EmailListProps) {
       setEmailToDelete(null)
     }
   }
+
+  const renderEmail = (email: Email) => (
+    <div
+      key={email.id}
+      className={cn("flex items-center gap-2 p-2 rounded cursor-pointer text-sm group",
+        "hover:bg-primary/5",
+        selectedEmailId === email.id && "bg-primary/10"
+      )}
+      onClick={() => onEmailSelect(email)}
+    >
+      <Mail className="h-4 w-4 text-primary/60" />
+      <div className="truncate flex-1">
+        <div className="font-medium truncate">
+          {email.address}
+          {role === ROLES.EMPEROR && email.userId && email.userId !== session?.user?.id && email.ownerName && (
+            <span className="ml-1 text-xs text-orange-500">({email.ownerName})</span>
+          )}
+        </div>
+        <div className="text-xs text-gray-500">
+          {new Date(email.expiresAt).getFullYear() === 9999 ? (
+            t("permanent")
+          ) : (
+            `${t("expiresAt")}: ${new Date(email.expiresAt).toLocaleString()}`
+          )}
+        </div>
+      </div>
+      <div className="opacity-0 group-hover:opacity-100 flex gap-1" onClick={(e) => e.stopPropagation()}>
+        <ShareDialog emailId={email.id} emailAddress={email.address} />
+        <Button
+          variant="ghost"
+          size="icon"
+          className="h-8 w-8"
+          onClick={(e) => {
+            e.stopPropagation()
+            setEmailToDelete(email)
+          }}
+        >
+          <Trash2 className="h-4 w-4 text-destructive" />
+        </Button>
+      </div>
+    </div>
+  )
 
   if (!session) return null
 
@@ -183,57 +315,51 @@ export function EmailList({ onEmailSelect, selectedEmailId }: EmailListProps) {
                 t("emailCount", { count: total, max: config?.maxEmails || EMAIL_CONFIG.MAX_ACTIVE_EMAILS })
               )}
             </span>
+            <Button
+              variant="ghost"
+              size="icon"
+              className="h-8 w-8"
+              title={viewMode === "list" ? t("viewByDomain") : t("viewList")}
+              onClick={() => switchViewMode(viewMode === "list" ? "domain" : "list")}
+            >
+              {viewMode === "list" ? <FolderTree className="h-4 w-4" /> : <List className="h-4 w-4" />}
+            </Button>
           </div>
           <CreateDialog onEmailCreated={handleRefresh} />
         </div>
-        
+
         <div className="flex-1 overflow-auto p-2" onScroll={handleScroll}>
           {loading ? (
             <div className="text-center text-sm text-gray-500">{t("loading")}</div>
           ) : emails.length > 0 ? (
             <div className="space-y-1">
-              {emails.map(email => (
-                <div
-                  key={email.id}
-                  className={cn("flex items-center gap-2 p-2 rounded cursor-pointer text-sm group",
-                    "hover:bg-primary/5",
-                    selectedEmailId === email.id && "bg-primary/10"
-                  )}
-                  onClick={() => onEmailSelect(email)}
-                >
-                  <Mail className="h-4 w-4 text-primary/60" />
-                  <div className="truncate flex-1">
-                    <div className="font-medium truncate">
-                      {email.address}
-                      {role === ROLES.EMPEROR && email.userId && email.userId !== session?.user?.id && email.ownerName && (
-                        <span className="ml-1 text-xs text-orange-500">({email.ownerName})</span>
+              {viewMode === "domain" ? (
+                domainGroups.map(group => {
+                  const expanded = expandedDomains.has(group.domain)
+                  return (
+                    <div key={group.domain}>
+                      <div
+                        className="flex items-center gap-2 p-2 rounded cursor-pointer text-sm hover:bg-primary/5 select-none"
+                        onClick={() => toggleDomain(group.domain)}
+                      >
+                        {expanded
+                          ? <ChevronDown className="h-4 w-4 text-primary/60" />
+                          : <ChevronRight className="h-4 w-4 text-primary/60" />}
+                        <span className="font-medium truncate flex-1">{group.domain}</span>
+                        <span className="text-xs text-gray-500">{group.emails.length}</span>
+                      </div>
+                      {expanded && (
+                        <div className="pl-4 space-y-1">
+                          {group.emails.map(renderEmail)}
+                        </div>
                       )}
                     </div>
-                    <div className="text-xs text-gray-500">
-                      {new Date(email.expiresAt).getFullYear() === 9999 ? (
-                        t("permanent")
-                      ) : (
-                        `${t("expiresAt")}: ${new Date(email.expiresAt).toLocaleString()}`
-                      )}
-                    </div>
-                  </div>
-                  <div className="opacity-0 group-hover:opacity-100 flex gap-1" onClick={(e) => e.stopPropagation()}>
-                    <ShareDialog emailId={email.id} emailAddress={email.address} />
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      className="h-8 w-8"
-                      onClick={(e) => {
-                        e.stopPropagation()
-                        setEmailToDelete(email)
-                      }}
-                    >
-                      <Trash2 className="h-4 w-4 text-destructive" />
-                    </Button>
-                  </div>
-                </div>
-              ))}
-              {loadingMore && (
+                  )
+                })
+              ) : (
+                emails.map(renderEmail)
+              )}
+              {(loadingMore || loadingAll) && (
                 <div className="text-center text-sm text-gray-500 py-2">
                   {t("loadingMore")}
                 </div>
@@ -268,4 +394,4 @@ export function EmailList({ onEmailSelect, selectedEmailId }: EmailListProps) {
       </AlertDialog>
     </>
   )
-} 
+}

@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label"
 import { useTheme } from "next-themes"
 import { useToast } from "@/components/ui/use-toast"
 import { ShareMessageDialog } from "./share-message-dialog"
+import { sanitizeEmailHtml } from "@/lib/sanitize-email"
 
 interface Message {
   id: string
@@ -95,6 +96,9 @@ export function MessageView({ emailId, messageId, messageType = 'received' }: Me
           <!DOCTYPE html>
           <html>
             <head>
+              <!-- 兜底 CSP：允许正常图片显示，但拦掉脚本 / iframe / 远程 CSS / 字体 / 表单外发。
+                   追踪像素和追踪链接已在 sanitizeEmailHtml() 里精准摘除，这里做第二层防护。 -->
+              <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src https: http: data:; style-src 'unsafe-inline'; font-src data:; media-src data:; base-uri 'none'; form-action 'none'">
               <base target="_blank">
               <style>
                 html, body {
@@ -144,7 +148,7 @@ export function MessageView({ emailId, messageId, messageType = 'received' }: Me
                 }
               </style>
             </head>
-            <body>${message.html}</body>
+            <body>${sanitizeEmailHtml(message.html)}</body>
           </html>
         `)
         doc.close()

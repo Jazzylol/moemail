@@ -1,11 +1,12 @@
 import { createDb } from "@/lib/db"
-import { and, eq, gt, lt, or, sql } from "drizzle-orm"
+import { and, eq, gt, inArray, lt, or, sql } from "drizzle-orm"
 import { NextResponse } from "next/server"
 import { emails } from "@/lib/schema"
 import { encodeCursor, decodeCursor } from "@/lib/cursor"
 import { getUserId } from "@/lib/apiKey"
 import { getUserRole } from "@/lib/auth"
 import { ROLES } from "@/lib/permissions"
+import { getUserScope } from "@/lib/user-scope"
 
 export const runtime = "edge"
 
@@ -24,11 +25,15 @@ export async function GET(request: Request) {
     const userRole = await getUserRole(userId!)
     const isAdmin = userRole === ROLES.EMPEROR
 
-    // 管理员可以看到所有 email，普通用户只能看到自己的
+    // 管理员可以看到所有 email，普通用户只能看到自己的，以及授权给他查看的
+    const mailboxes = isAdmin ? [] : (await getUserScope(userId!)).mailboxes
     const baseConditions = isAdmin
       ? gt(emails.expiresAt, new Date())
       : and(
-          eq(emails.userId, userId!),
+          or(
+            eq(emails.userId, userId!),
+            mailboxes.length ? inArray(sql`LOWER(${emails.address})`, mailboxes) : undefined
+          ),
           gt(emails.expiresAt, new Date())
         )
 
@@ -88,7 +93,7 @@ export async function GET(request: Request) {
           address: email.address,
           createdAt: email.createdAt,
           expiresAt: email.expiresAt,
-          userId: email.userId
+          readOnly: email.userId !== userId
         }))
 
     return NextResponse.json({ 

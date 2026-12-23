@@ -32,6 +32,9 @@ export function CreateDialog({ onEmailCreated }: CreateDialogProps) {
   const { toast } = useToast()
   const { copyToClipboard } = useCopy()
 
+  // 普通用户没有被授权任何域名时不能创建
+  const noDomain = !!config && config.emailDomainsArray.length === 0
+
   const generateRandomName = () => setEmailName(nanoid(8))
 
   const copyEmailAddress = () => {
@@ -97,7 +100,7 @@ export function CreateDialog({ onEmailCreated }: CreateDialogProps) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="gap-2">
+        <Button className="gap-2" disabled={noDomain} title={noDomain ? t("noDomain") : undefined}>
           <Plus className="w-4 h-4" />
           {t("title")}
         </Button>

@@ -145,6 +145,21 @@
     "deleteConfirmButton": "删除",
     "cancel": "取消",
     "deleteSuccess": "用户删除成功",
-    "deleteFailed": "删除用户失败"
+    "deleteFailed": "删除用户失败",
+    "createUser": "新建用户",
+    "editScope": "授权范围",
+    "noScope": "未授权",
+    "disabledTag": "[已停用]",
+    "password": "密码（至少 8 位）",
+    "scopeDomains": "可用域名",
+    "scopeDomainsHint": "用户可以用这些域名创建邮箱，只能看到自己创建的。根域不包含子域名。",
+    "searchDomain": "搜索域名",
+    "scopeMailboxes": "可查看的邮箱",
+    "scopeMailboxesHint": "每行一个完整地址，必须是已有的邮箱。用户只能查看收到的邮件，不能删除、分享或发件。",
+    "disableUser": "停用账号",
+    "save": "保存",
+    "scopeSaved": "保存成功，约 1 分钟内全部生效",
+    "scopeFailed": "保存失败",
+    "userCreated": "用户创建成功"
   }
 }

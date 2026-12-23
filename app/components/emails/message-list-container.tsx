@@ -11,6 +11,7 @@ interface MessageListContainerProps {
   email: {
     id: string
     address: string
+    readOnly?: boolean
   }
   onMessageSelect: (messageId: string | null, messageType?: 'received' | 'sent') => void
   selectedMessageId?: string | null
@@ -29,7 +30,7 @@ export function MessageListContainer({ email, onMessageSelect, selectedMessageId
 
   return (
     <div className="h-full flex flex-col">
-      {canSendEmails ? (
+      {canSendEmails && !email.readOnly ? (
         <Tabs value={activeTab} onValueChange={handleTabChange} className="h-full flex flex-col">
           <div className="p-2 border-b border-primary/20">
             <SlidingTabsList>

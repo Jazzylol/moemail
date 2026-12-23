@@ -5,6 +5,7 @@ import { eq, and, lt, or, sql, ne, isNull } from "drizzle-orm"
 import { encodeCursor, decodeCursor } from "@/lib/cursor"
 import { getUserId } from "@/lib/apiKey"
 import { checkBasicSendPermission } from "@/lib/send-permissions"
+import { findReadableEmail } from "@/lib/email-access"
 
 export const runtime = "edge"
 
@@ -71,14 +72,9 @@ export async function GET(
       }
     }
 
-    const email = await db.query.emails.findFirst({
-      where: and(
-        eq(emails.id, id),
-        eq(emails.userId, userId!)
-      )
-    })
-
-    if (!email) {
+    // 授权查看的邮箱只能看收到的邮件
+    const access = await findReadableEmail(id, userId!)
+    if (!access || (access.readOnly && messageType === 'sent')) {
       return NextResponse.json(
         { error: "无权限查看" },
         { status: 403 }
@@ -118,7 +114,21 @@ export async function GET(
 
     const orderByTime = messageType === 'sent' ? messages.sentAt : messages.receivedAt
     
+    // 网页列表不展示正文，读出来会让免费版 Worker 超过 10ms CPU 上限；API Key 调用方保持返回正文
+    const withBody = request.headers.has("X-API-Key")
+
     const results = await db.query.messages.findMany({
+      columns: {
+        id: true,
+        fromAddress: true,
+        toAddress: true,
+        subject: true,
+        sentAt: true,
+        receivedAt: true,
+        // 类型上按有正文处理；网页请求时运行时没有这两个字段，JSON 里会自动省略
+        content: withBody as true,
+        html: withBody as true
+      },
       where: and(...conditions),
       orderBy: (messages, { desc }) => [
         desc(orderByTime),

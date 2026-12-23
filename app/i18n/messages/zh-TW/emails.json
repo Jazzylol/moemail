@@ -31,7 +31,8 @@
     "success": "成功",
     "otherUser": "別人",
     "viewList": "平鋪檢視",
-    "viewByDomain": "按網域分組"
+    "viewByDomain": "按網域分組",
+    "readOnly": "唯讀"
   },
   "create": {
     "title": "建立郵箱",
@@ -49,7 +50,8 @@
     "create": "建立",
     "creating": "建立中...",
     "success": "郵箱建立成功",
-    "failed": "建立郵箱失敗"
+    "failed": "建立郵箱失敗",
+    "noDomain": "沒有可用的網域，請聯絡管理員"
   },
   "messages": {
     "received": "收件匣",

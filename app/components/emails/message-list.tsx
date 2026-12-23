@@ -35,6 +35,7 @@ interface MessageListProps {
   email: {
     id: string
     address: string
+    readOnly?: boolean
   }
   messageType: 'received' | 'sent'
   onMessageSelect: (messageId: string | null, messageType?: 'received' | 'sent') => void
@@ -114,7 +115,8 @@ export function MessageList({ email, messageType, onMessageSelect, selectedMessa
   const startPolling = () => {
     stopPolling()
     pollTimeoutRef.current = setInterval(() => {
-      if (!refreshing && !loadingMore) {
+      // 页面在后台时不轮询
+      if (!document.hidden && !refreshing && !loadingMore) {
         fetchMessages()
       }
     }, EMAIL_CONFIG.POLL_INTERVAL)
@@ -252,7 +254,7 @@ export function MessageList({ email, messageType, onMessageSelect, selectedMessa
                       </span>
                     </div>
                   </div>
-                  <div className="opacity-0 group-hover:opacity-100 flex gap-1" onClick={(e) => e.stopPropagation()}>
+                  {!email.readOnly && <div className="opacity-0 group-hover:opacity-100 flex gap-1" onClick={(e) => e.stopPropagation()}>
                     <ShareMessageDialog
                       emailId={email.id}
                       messageId={message.id}
@@ -278,7 +280,7 @@ export function MessageList({ email, messageType, onMessageSelect, selectedMessa
                     >
                       <Trash2 className="h-4 w-4 text-destructive" />
                     </Button>
-                  </div>
+                  </div>}
                 </div>
               </div>
             ))}

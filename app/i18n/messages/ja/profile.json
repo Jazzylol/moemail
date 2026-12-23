@@ -149,6 +149,21 @@
     "deleteConfirmButton": "削除",
     "cancel": "キャンセル",
     "deleteSuccess": "ユーザーを削除しました",
-    "deleteFailed": "ユーザーの削除に失敗しました"
+    "deleteFailed": "ユーザーの削除に失敗しました",
+    "createUser": "ユーザーを作成",
+    "editScope": "アクセス範囲",
+    "noScope": "権限なし",
+    "disabledTag": "[無効]",
+    "password": "パスワード（8文字以上）",
+    "scopeDomains": "使用できるドメイン",
+    "scopeDomainsHint": "これらのドメインでメールボックスを作成でき、自分が作成したものだけを閲覧できます。ルートドメインにサブドメインは含まれません。",
+    "searchDomain": "ドメインを検索",
+    "scopeMailboxes": "閲覧できるメールボックス",
+    "scopeMailboxesHint": "1行に1つ、既存のメールアドレスを入力してください。受信メールの閲覧のみ可能で、削除・共有・送信はできません。",
+    "disableUser": "アカウントを無効化",
+    "save": "保存",
+    "scopeSaved": "保存しました。約1分以内にすべて反映されます",
+    "scopeFailed": "保存に失敗しました",
+    "userCreated": "ユーザーを作成しました"
   }
 }

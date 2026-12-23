@@ -31,7 +31,8 @@
     "success": "成功",
     "otherUser": "他人",
     "viewList": "リスト表示",
-    "viewByDomain": "ドメイン別に表示"
+    "viewByDomain": "ドメイン別に表示",
+    "readOnly": "閲覧のみ"
   },
   "create": {
     "title": "メールボックスを作成",
@@ -49,7 +50,8 @@
     "create": "作成",
     "creating": "作成中...",
     "success": "メールボックスを作成しました",
-    "failed": "メールボックスの作成に失敗しました"
+    "failed": "メールボックスの作成に失敗しました",
+    "noDomain": "使用できるドメインがありません。管理者にお問い合わせください"
   },
   "messages": {
     "received": "受信箱",

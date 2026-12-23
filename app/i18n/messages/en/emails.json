@@ -31,7 +31,8 @@
     "success": "Success",
     "otherUser": "Other",
     "viewList": "List view",
-    "viewByDomain": "Group by domain"
+    "viewByDomain": "Group by domain",
+    "readOnly": "read-only"
   },
   "create": {
     "title": "Create Email",
@@ -49,7 +50,8 @@
     "create": "Create",
     "creating": "Creating...",
     "success": "Email created successfully",
-    "failed": "Failed to create email"
+    "failed": "Failed to create email",
+    "noDomain": "No domains available, contact the administrator"
   },
   "messages": {
     "received": "Received",

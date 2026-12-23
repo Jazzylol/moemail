@@ -84,6 +84,14 @@ export async function GET(
     }
 
     const results = await db.query.messages.findMany({
+      columns: {
+        id: true,
+        fromAddress: true,
+        toAddress: true,
+        subject: true,
+        sentAt: true,
+        receivedAt: true
+      },
       where: and(...conditions),
       orderBy: (messages, { desc }) => [
         desc(messages.receivedAt),

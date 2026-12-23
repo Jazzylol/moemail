@@ -3,6 +3,7 @@ import { createDb } from "@/lib/db"
 import { messages, emails } from "@/lib/schema"
 import { and, eq } from "drizzle-orm"
 import { getUserId } from "@/lib/apiKey"
+import { findReadableEmail } from "@/lib/email-access"
 export const runtime = "edge"
 
 export async function DELETE(
@@ -61,14 +62,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
     const db = createDb()
     const userId = await getUserId()
 
-    const email = await db.query.emails.findFirst({
-      where: and(
-        eq(emails.id, id),
-        eq(emails.userId, userId!)
-      )
-    })
-
-    if (!email) {
+    const access = await findReadableEmail(id, userId!)
+    if (!access) {
       return NextResponse.json(
         { error: "无权限查看" },
         { status: 403 }
@@ -82,7 +77,8 @@ export async function GET(_request: Request, { params }: { params: Promise<{ id:
       )
     })
     
-    if (!message) {
+    // 授权查看的邮箱只能看收到的邮件
+    if (!message || (access.readOnly && message.type === 'sent')) {
       return NextResponse.json(
         { error: "Message not found" },
         { status: 404 }

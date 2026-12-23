@@ -32,6 +32,8 @@ interface Email {
   expiresAt: number
   userId?: string
   ownerName?: string
+  // 授权查看的邮箱：不能分享、删除
+  readOnly?: boolean
 }
 
 interface EmailListProps {
@@ -266,6 +268,9 @@ export function EmailList({ onEmailSelect, selectedEmailId }: EmailListProps) {
           {role === ROLES.EMPEROR && email.userId && email.userId !== session?.user?.id && email.ownerName && (
             <span className="ml-1 text-xs text-orange-500">({email.ownerName})</span>
           )}
+          {email.readOnly && (
+            <span className="ml-1 text-xs text-orange-500">({t("readOnly")})</span>
+          )}
         </div>
         <div className="text-xs text-gray-500">
           {new Date(email.expiresAt).getFullYear() === 9999 ? (
@@ -275,7 +280,7 @@ export function EmailList({ onEmailSelect, selectedEmailId }: EmailListProps) {
           )}
         </div>
       </div>
-      <div className="opacity-0 group-hover:opacity-100 flex gap-1" onClick={(e) => e.stopPropagation()}>
+      {!email.readOnly && <div className="opacity-0 group-hover:opacity-100 flex gap-1" onClick={(e) => e.stopPropagation()}>
         <ShareDialog emailId={email.id} emailAddress={email.address} />
         <Button
           variant="ghost"
@@ -288,7 +293,7 @@ export function EmailList({ onEmailSelect, selectedEmailId }: EmailListProps) {
         >
           <Trash2 className="h-4 w-4 text-destructive" />
         </Button>
-      </div>
+      </div>}
     </div>
   )
 

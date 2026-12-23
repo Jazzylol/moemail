@@ -1,0 +1,26 @@
+{
+  "title": "MoeMail",
+  "subtitle": "Dịch vụ email tạm thời dễ thương",
+  "features": {
+    "privacy": {
+      "title": "Bảo vệ quyền riêng tư",
+      "description": "Bảo vệ địa chỉ email thật của bạn"
+    },
+    "instant": {
+      "title": "Chia sẻ email",
+      "description": "Chia sẻ hộp thư với người khác"
+    },
+    "expiry": {
+      "title": "Tự động hết hạn",
+      "description": "Tự động hết hiệu lực khi đến hạn"
+    },
+    "openapi": {
+      "title": "Open API",
+      "description": "Cung cấp đầy đủ giao diện OpenAPI"
+    }
+  },
+  "actions": {
+    "enterMailbox": "Vào hộp thư",
+    "getStarted": "Bắt đầu"
+  }
+}

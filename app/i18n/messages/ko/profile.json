@@ -149,6 +149,21 @@
     "deleteConfirmButton": "삭제",
     "cancel": "취소",
     "deleteSuccess": "사용자가 삭제되었습니다",
-    "deleteFailed": "사용자 삭제에 실패했습니다"
+    "deleteFailed": "사용자 삭제에 실패했습니다",
+    "createUser": "사용자 추가",
+    "editScope": "접근 권한",
+    "noScope": "권한 없음",
+    "disabledTag": "[비활성]",
+    "password": "비밀번호 (8자 이상)",
+    "scopeDomains": "사용 가능한 도메인",
+    "scopeDomainsHint": "이 도메인으로 메일함을 만들 수 있으며 본인이 만든 메일함만 볼 수 있습니다. 루트 도메인에는 하위 도메인이 포함되지 않습니다.",
+    "searchDomain": "도메인 검색",
+    "scopeMailboxes": "볼 수 있는 메일함",
+    "scopeMailboxesHint": "한 줄에 하나씩 기존 메일 주소를 입력하세요. 받은 메일만 볼 수 있으며 삭제, 공유, 발송은 할 수 없습니다.",
+    "disableUser": "계정 비활성화",
+    "save": "저장",
+    "scopeSaved": "저장되었습니다. 약 1분 이내에 모두 적용됩니다",
+    "scopeFailed": "저장 실패",
+    "userCreated": "사용자가 생성되었습니다"
   }
 }

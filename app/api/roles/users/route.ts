@@ -3,6 +3,7 @@ import { users, userRoles, roles } from "@/lib/schema"
 import { eq, like, or, sql } from "drizzle-orm"
 import { checkPermission } from "@/lib/auth"
 import { PERMISSIONS, ROLES } from "@/lib/permissions"
+import { getUserScope } from "@/lib/user-scope"
 
 export const runtime = "edge"
 
@@ -14,7 +15,8 @@ export async function GET(request: Request) {
 
   const { searchParams } = new URL(request.url)
   const page = Math.max(1, Number(searchParams.get("page") || "1"))
-  const pageSize = Math.min(50, Math.max(1, Number(searchParams.get("pageSize") || "20")))
+  // 每个用户要读一次 KV，免费版单次请求最多 50 个子请求
+  const pageSize = Math.min(20, Math.max(1, Number(searchParams.get("pageSize") || "20")))
   const search = searchParams.get("search")?.trim()
 
   const db = createDb()
@@ -59,14 +61,19 @@ export async function GET(request: Request) {
       .limit(pageSize)
       .offset((page - 1) * pageSize)
 
+    const scopes = await Promise.all(
+      userList.map(u => u.role === ROLES.EMPEROR ? null : getUserScope(u.id))
+    )
+
     return Response.json({
-      users: userList.map((u) => ({
+      users: userList.map((u, i) => ({
         id: u.id,
         name: u.name,
         username: u.username,
         email: u.email,
         image: u.image,
         role: u.role || null,
+        scope: scopes[i],
       })),
       total,
       page,

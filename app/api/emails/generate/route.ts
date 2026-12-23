@@ -10,6 +10,7 @@ import { getUserId } from "@/lib/apiKey"
 import { getUserRole } from "@/lib/auth"
 import { ROLES } from "@/lib/permissions"
 import { notifyToolboxEmailStock } from "@/lib/toolbox-emailstock"
+import { getAllowedDomains, getSiteDomains } from "@/lib/user-scope"
 
 export const runtime = "edge"
 
@@ -54,10 +55,10 @@ export async function POST(request: Request) {
       )
     }
 
-    const domainString = await env.SITE_CONFIG.get("EMAIL_DOMAINS")
-    const domains = domainString ? domainString.split(',') : ["moemail.app"]
+    const isEmperor = userRole === ROLES.EMPEROR
+    const domains = isEmperor ? await getSiteDomains() : await getAllowedDomains(userId!)
 
-    if (!domains || !domains.includes(domain)) {
+    if (!domains.includes(domain)) {
       return NextResponse.json(
         { error: "无效的域名" },
         { status: 400 }
@@ -92,8 +93,8 @@ export async function POST(request: Request) {
       .values(emailData)
       .returning({ id: emails.id, address: emails.address })
 
-    // 回写 toolbox email_stock（不阻塞响应）；API Key 调用方自行维护库存，跳过
-    if (!request.headers.get("X-API-Key")) {
+    // 回写 toolbox email_stock（不阻塞响应）；API Key 调用方自行维护库存，跳过；普通用户的邮箱不进库存
+    if (isEmperor && !request.headers.get("X-API-Key")) {
       getRequestContext().ctx.waitUntil(
         notifyToolboxEmailStock(result[0].address, result[0].id, expires.getTime())
       )

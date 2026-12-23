@@ -149,6 +149,21 @@
     "deleteConfirmButton": "刪除",
     "cancel": "取消",
     "deleteSuccess": "使用者刪除成功",
-    "deleteFailed": "刪除使用者失敗"
+    "deleteFailed": "刪除使用者失敗",
+    "createUser": "新增使用者",
+    "editScope": "授權範圍",
+    "noScope": "未授權",
+    "disabledTag": "[已停用]",
+    "password": "密碼（至少 8 位）",
+    "scopeDomains": "可用網域",
+    "scopeDomainsHint": "使用者可以用這些網域建立信箱，只能看到自己建立的。根網域不包含子網域。",
+    "searchDomain": "搜尋網域",
+    "scopeMailboxes": "可檢視的信箱",
+    "scopeMailboxesHint": "每行一個完整地址，必須是已有的信箱。使用者只能檢視收到的郵件，不能刪除、分享或寄件。",
+    "disableUser": "停用帳號",
+    "save": "儲存",
+    "scopeSaved": "儲存成功，約 1 分鐘內全部生效",
+    "scopeFailed": "儲存失敗",
+    "userCreated": "使用者建立成功"
   }
 }

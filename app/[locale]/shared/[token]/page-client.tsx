@@ -74,6 +74,11 @@ export function SharedEmailPageClient({
       }
 
       const messagesResponse = await fetch(url)
+      // 分享已删除或过期，不再轮询
+      if (messagesResponse.status === 404 || messagesResponse.status === 410) {
+        stopPolling()
+        return
+      }
       if (messagesResponse.ok) {
         const messagesData = await messagesResponse.json() as {
           messages: Message[]
@@ -120,7 +125,8 @@ export function SharedEmailPageClient({
   const startPolling = () => {
     stopPolling()
     pollTimeoutRef.current = setInterval(() => {
-      if (!refreshing && !loadingMore) {
+      // 页面在后台时不轮询
+      if (!document.hidden && !refreshing && !loadingMore) {
         fetchMessages()
       }
     }, EMAIL_CONFIG.POLL_INTERVAL)

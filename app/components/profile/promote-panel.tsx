@@ -2,10 +2,11 @@
 
 import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
-import { Crown, Gem, Sword, User2, Loader2, Search, ChevronLeft, ChevronRight, Users, Trash2 } from "lucide-react"
+import { Crown, Gem, Sword, User2, Loader2, Search, ChevronLeft, ChevronRight, Users, Trash2, KeyRound, UserPlus } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { useState, useEffect, useCallback } from "react"
 import { useToast } from "@/components/ui/use-toast"
+import { UserScopeDialog, UserScope } from "./user-scope-dialog"
 import { ROLES, Role } from "@/lib/permissions"
 import {
   Select,
@@ -41,6 +42,7 @@ interface UserItem {
   email: string | null
   image: string | null
   role: string | null
+  scope: UserScope | null
 }
 
 const PAGE_SIZE = 10
@@ -55,6 +57,8 @@ export function PromotePanel() {
   const [loading, setLoading] = useState(true)
   const [updatingUserId, setUpdatingUserId] = useState<string | null>(null)
   const [deletingUserId, setDeletingUserId] = useState<string | null>(null)
+  // null=关闭，"new"=新建用户，否则为正在编辑授权的用户
+  const [scopeTarget, setScopeTarget] = useState<UserItem | "new" | null>(null)
   const [userToDelete, setUserToDelete] = useState<UserItem | null>(null)
   const { toast } = useToast()
 
@@ -169,6 +173,10 @@ export function PromotePanel() {
         <span className="text-sm text-muted-foreground ml-auto">
           {t("totalUsers", { count: total })}
         </span>
+        <Button size="sm" className="gap-1.5" onClick={() => setScopeTarget("new")}>
+          <UserPlus className="w-4 h-4" />
+          {t("createUser")}
+        </Button>
       </div>
 
       <div className="relative mb-4">
@@ -222,6 +230,14 @@ export function PromotePanel() {
                     <div className="text-xs text-muted-foreground truncate">
                       {user.email || user.username || "—"}
                     </div>
+                    {user.scope && (
+                      <div className="text-xs text-muted-foreground truncate">
+                        {user.scope.disabled && (
+                          <span className="text-destructive mr-1">{t("disabledTag")}</span>
+                        )}
+                        {[...user.scope.domains.map(d => `@${d}`), ...user.scope.mailboxes].join(", ") || t("noScope")}
+                      </div>
+                    )}
                   </div>
 
                   {isEmperor ? (
@@ -273,6 +289,15 @@ export function PromotePanel() {
                       <Button
                         variant="ghost"
                         size="icon"
+                        className="h-8 w-8 text-muted-foreground"
+                        onClick={() => setScopeTarget(user)}
+                        title={t("editScope")}
+                      >
+                        <KeyRound className="w-4 h-4" />
+                      </Button>
+                      <Button
+                        variant="ghost"
+                        size="icon"
                         className="h-8 w-8 text-muted-foreground hover:text-destructive"
                         onClick={() => setUserToDelete(user)}
                         title={t("deleteUser")}
@@ -312,6 +337,23 @@ export function PromotePanel() {
             </div>
           )}
         </>
+      )}
+
+      {scopeTarget && (
+        <UserScopeDialog
+          user={scopeTarget === "new" ? null : {
+            id: scopeTarget.id,
+            label: scopeTarget.name || scopeTarget.username || scopeTarget.email || "",
+            scope: scopeTarget.scope,
+          }}
+          onClose={() => setScopeTarget(null)}
+          onSaved={(userId, scope) => {
+            setScopeTarget(null)
+            // KV 刚写完立刻读可能还是旧值，编辑时直接用返回结果更新列表
+            if (userId) setUsers(prev => prev.map(u => u.id === userId ? { ...u, scope } : u))
+            else fetchUsers()
+          }}
+        />
       )}
 
       <AlertDialog

@@ -145,6 +145,21 @@
     "deleteConfirmButton": "Delete",
     "cancel": "Cancel",
     "deleteSuccess": "User deleted successfully",
-    "deleteFailed": "Failed to delete user"
+    "deleteFailed": "Failed to delete user",
+    "createUser": "New User",
+    "editScope": "Access",
+    "noScope": "No access granted",
+    "disabledTag": "[Disabled]",
+    "password": "Password (at least 8 characters)",
+    "scopeDomains": "Allowed domains",
+    "scopeDomainsHint": "The user can create mailboxes on these domains and sees only their own. A root domain does not include its subdomains.",
+    "searchDomain": "Search domains",
+    "scopeMailboxes": "Viewable mailboxes",
+    "scopeMailboxesHint": "One full address per line; each mailbox must already exist. The user can only read received mail, not delete, share or send.",
+    "disableUser": "Disable account",
+    "save": "Save",
+    "scopeSaved": "Saved. Takes full effect within about a minute",
+    "scopeFailed": "Failed to save",
+    "userCreated": "User created"
   }
 }

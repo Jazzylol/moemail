@@ -19,6 +19,7 @@ interface Email {
   address: string
   userId?: string
   ownerName?: string
+  readOnly?: boolean
 }
 
 export function ThreeColumnLayout() {
@@ -96,7 +97,7 @@ export function ThreeColumnLayout() {
                       <Copy className="size-4" />
                     </div>
                   </div>
-                  {selectedEmail && canSendEmails && (
+                  {canSendEmails && !selectedEmail.readOnly && (
                     <SendDialog 
                       emailId={selectedEmail.id} 
                       fromAddress={selectedEmail.address}
@@ -182,7 +183,7 @@ export function ThreeColumnLayout() {
                       <Copy className="size-4" />
                     </div>
                   </div>
-                  {canSendEmails && (
+                  {canSendEmails && !selectedEmail.readOnly && (
                     <SendDialog 
                       emailId={selectedEmail.id} 
                       fromAddress={selectedEmail.address}

@@ -1,0 +1,19 @@
+{
+  "app": {
+    "name": "MoeMail"
+  },
+  "actions": {
+    "ok": "OK",
+    "cancel": "Hủy",
+    "save": "Lưu",
+    "delete": "Xóa"
+  },
+  "nav": {
+    "home": "Trang chủ",
+    "login": "Đăng nhập",
+    "profile": "Hồ sơ",
+    "logout": "Đăng xuất",
+    "backToMailbox": "Quay lại hộp thư"
+  },
+  "github": "Lấy mã nguồn"
+}

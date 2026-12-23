@@ -31,7 +31,8 @@
     "success": "成功",
     "otherUser": "别人",
     "viewList": "平铺视图",
-    "viewByDomain": "按域名分组"
+    "viewByDomain": "按域名分组",
+    "readOnly": "只读"
   },
   "create": {
     "title": "创建邮箱",
@@ -49,7 +50,8 @@
     "create": "创建",
     "creating": "创建中...",
     "success": "邮箱创建成功",
-    "failed": "创建邮箱失败"
+    "failed": "创建邮箱失败",
+    "noDomain": "没有可用的域名，请联系管理员"
   },
   "messages": {
     "received": "收件箱",

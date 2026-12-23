@@ -2,6 +2,8 @@ import { PERMISSIONS, Role, ROLES } from "@/lib/permissions"
 import { getRequestContext } from "@cloudflare/next-on-pages"
 import { EMAIL_CONFIG } from "@/config"
 import { checkPermission } from "@/lib/auth"
+import { getUserId } from "@/lib/apiKey"
+import { getAllowedDomains } from "@/lib/user-scope"
 
 export const runtime = "edge"
 
@@ -29,9 +31,14 @@ export async function GET() {
     env.SITE_CONFIG.get("TURNSTILE_SECRET_KEY")
   ])
 
+  // 普通用户只返回授权给他的域名
+  const visibleDomains = canManageConfig
+    ? emailDomains || "moemail.app"
+    : (await getAllowedDomains((await getUserId())!)).join(",")
+
   return Response.json({
     defaultRole: defaultRole || ROLES.CIVILIAN,
-    emailDomains: emailDomains || "moemail.app",
+    emailDomains: visibleDomains,
     adminContact: adminContact || "",
     maxEmails: maxEmails || EMAIL_CONFIG.MAX_ACTIVE_EMAILS.toString(),
     // 默认关闭注册：仅当显式存为 "true" 时才开放（KV 未设置即视为关闭），公开字段供登录页隐藏注册入口

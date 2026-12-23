@@ -4,6 +4,8 @@ import { emails, messages } from "@/lib/schema"
 import { eq, and, lt, or, sql, ne, isNull } from "drizzle-orm"
 import { encodeCursor, decodeCursor } from "@/lib/cursor"
 import { getUserId } from "@/lib/apiKey"
+import { getUserRole } from "@/lib/auth"
+import { ROLES } from "@/lib/permissions"
 import { checkBasicSendPermission } from "@/lib/send-permissions"
 import { findReadableEmail } from "@/lib/email-access"
 
@@ -18,11 +20,15 @@ export async function DELETE(
   try {
     const db = createDb()
     const { id } = await params
+    // 管理员可以删除所有用户的邮箱，其他人只能删除自己的
+    const isEmperor = await getUserRole(userId!) === ROLES.EMPEROR
     const email = await db.query.emails.findFirst({
-      where: and(
-        eq(emails.id, id),
-        eq(emails.userId, userId!)
-      )
+      where: isEmperor
+        ? eq(emails.id, id)
+        : and(
+            eq(emails.id, id),
+            eq(emails.userId, userId!)
+          )
     })
 
     if (!email) {

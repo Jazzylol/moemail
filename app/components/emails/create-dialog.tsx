@@ -117,7 +117,7 @@ export function CreateDialog({ onEmailCreated }: CreateDialogProps) {
               placeholder={t("namePlaceholder")}
               className="flex-1"
             />
-            {(config?.emailDomainsArray?.length ?? 0) > 1 && (
+            {(config?.emailDomainsArray?.length ?? 0) > 0 && (
               <SearchableSelect
                 value={currentDomain}
                 onValueChange={setCurrentDomain}

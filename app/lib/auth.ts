@@ -95,6 +95,31 @@ export async function checkPermission(permission: Permission) {
   return hasPermission(userRoleNames as Role[], permission)
 }
 
+// NextAuth 每次调用都会重新取配置，adapter 跟着 db 实例复用，不用每次重建
+const adapters = new WeakMap<Db, ReturnType<typeof DrizzleAdapter>>()
+
+function getAdapter() {
+  const db = createDb()
+  let adapter = adapters.get(db)
+  if (!adapter) {
+    adapter = DrizzleAdapter(db, {
+      usersTable: users,
+      accountsTable: accounts,
+    })
+    adapters.set(db, adapter)
+  }
+  return adapter
+}
+
+/** 用户绑定的第三方登录方式，只有个人中心需要 */
+export async function getUserProviders(userId: string) {
+  const userAccounts = await createDb().query.accounts.findMany({
+    where: eq(accounts.userId, userId),
+    columns: { provider: true },
+  })
+  return userAccounts.map(account => account.provider)
+}
+
 export const {
   handlers: { GET, POST },
   auth,
@@ -102,10 +127,7 @@ export const {
   signOut
 } = NextAuth(() => ({
   secret: process.env.AUTH_SECRET,
-  adapter: DrizzleAdapter(createDb(), {
-    usersTable: users,
-    accountsTable: accounts,
-  }),
+  adapter: getAdapter(),
   providers: [
     GitHub({
       clientId: process.env.AUTH_GITHUB_ID,
@@ -231,12 +253,6 @@ export const {
         session.user.roles = userRoleRecords.map(ur => ({
           name: ur.role.name,
         }))
-
-        const userAccounts = await db.query.accounts.findMany({
-          where: eq(accounts.userId, session.user.id),
-        })
-
-        session.user.providers = userAccounts.map(account => account.provider)
       }
 
       return session

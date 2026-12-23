@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth"
+import { getUserId } from "@/lib/apiKey"
 import { createDb } from "@/lib/db"
 import { apiKeys } from "@/lib/schema"
 import { nanoid } from "nanoid"
@@ -15,11 +15,11 @@ export async function GET() {
     return NextResponse.json({ error: "权限不足" }, { status: 403 })
   }
 
-  const session = await auth()
+  const userId = await getUserId()
   try {
     const db = createDb()
     const keys = await db.query.apiKeys.findMany({
-      where: eq(apiKeys.userId, session!.user.id!),
+      where: eq(apiKeys.userId, userId!),
       orderBy: desc(apiKeys.createdAt),
     })
 
@@ -44,7 +44,7 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "权限不足" }, { status: 403 })
   }
 
-  const session = await auth()
+  const userId = await getUserId()
   try {
     const { name } = await request.json() as { name: string }
     if (!name?.trim()) {
@@ -60,7 +60,7 @@ export async function POST(request: Request) {
     await db.insert(apiKeys).values({
       name,
       key,
-      userId: session!.user.id!,
+      userId: userId!,
       expiresAt: new Date(Date.now() + 365 * 24 * 60 * 60 * 1000), // 1 year
     })
 

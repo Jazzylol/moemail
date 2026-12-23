@@ -65,7 +65,9 @@ export async function GET(request: Request) {
       ],
       limit: PAGE_SIZE + 1,
       with: {
-        user: true
+        user: {
+          columns: { name: true, username: true, email: true }
+        }
       }
     })
     

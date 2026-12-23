@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth"
+import { getUserId } from "@/lib/apiKey"
 import { createDb } from "@/lib/db"
 import { webhooks } from "@/lib/schema"
 import { eq } from "drizzle-orm"
@@ -12,19 +12,19 @@ const webhookSchema = z.object({
 })
 
 export async function GET() {
-  const session = await auth()
+  const userId = await getUserId()
 
   const db = createDb()
   const webhook = await db.query.webhooks.findFirst({
-    where: eq(webhooks.userId, session!.user!.id!)
+    where: eq(webhooks.userId, userId!)
   })
 
   return Response.json(webhook || { enabled: false, url: "" })
 }
 
 export async function POST(request: Request) {
-  const session = await auth()
-  if (!session?.user?.id) {
+  const userId = await getUserId()
+  if (!userId) {
     return Response.json({ error: "Unauthorized" }, { status: 401 })
   }
 
@@ -36,7 +36,7 @@ export async function POST(request: Request) {
     const now = new Date()
 
     const existingWebhook = await db.query.webhooks.findFirst({
-      where: eq(webhooks.userId, session.user.id)
+      where: eq(webhooks.userId, userId)
     })
 
     if (existingWebhook) {
@@ -47,12 +47,12 @@ export async function POST(request: Request) {
           enabled,
           updatedAt: now
         })
-        .where(eq(webhooks.userId, session.user.id))
+        .where(eq(webhooks.userId, userId))
     } else {
       await db
         .insert(webhooks)
         .values({
-          userId: session.user.id,
+          userId,
           url,
           enabled,
         })

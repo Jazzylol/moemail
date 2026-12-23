@@ -1,4 +1,4 @@
-import { auth } from "@/lib/auth"
+import { getUserId } from "@/lib/apiKey"
 import { createDb } from "@/lib/db"
 import { apiKeys } from "@/lib/schema"
 import { NextResponse } from "next/server"
@@ -18,14 +18,14 @@ export async function DELETE(
   }
   try {
     const db = createDb()
-    const session = await auth()
+    const userId = await getUserId()
     const { id } = await params
     
     const result = await db.delete(apiKeys)
       .where(
         and(
           eq(apiKeys.id, id),
-          eq(apiKeys.userId, session!.user.id!)
+          eq(apiKeys.userId, userId!)
         )
       )
       .returning()
@@ -57,7 +57,7 @@ export async function PATCH(
   }
 
   try {
-    const session = await auth()
+    const userId = await getUserId()
     const { id } = await params
 
     const { enabled } = await request.json() as { enabled: boolean }
@@ -68,7 +68,7 @@ export async function PATCH(
       .where(
         and(
           eq(apiKeys.id, id),
-          eq(apiKeys.userId, session!.user.id!)
+          eq(apiKeys.userId, userId!)
         )
       )
       .returning()

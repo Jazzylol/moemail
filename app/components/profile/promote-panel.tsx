@@ -6,6 +6,7 @@ import { Crown, Gem, Sword, User2, Loader2, Search, ChevronLeft, ChevronRight, U
 import { Input } from "@/components/ui/input"
 import { useState, useEffect, useCallback } from "react"
 import { useToast } from "@/components/ui/use-toast"
+import { useApiError } from "@/hooks/use-api-error"
 import { UserScopeDialog, UserScope } from "./user-scope-dialog"
 import { ROLES, Role } from "@/lib/permissions"
 import {
@@ -61,6 +62,7 @@ export function PromotePanel() {
   const [scopeTarget, setScopeTarget] = useState<UserItem | "new" | null>(null)
   const [userToDelete, setUserToDelete] = useState<UserItem | null>(null)
   const { toast } = useToast()
+  const apiError = useApiError()
 
   const roleNames = {
     [ROLES.EMPEROR]: tCard("roles.EMPEROR"),
@@ -128,7 +130,7 @@ export function PromotePanel() {
     } catch (error) {
       toast({
         title: t("updateFailed"),
-        description: error instanceof Error ? error.message : undefined,
+        description: error instanceof Error ? apiError(error.message) : undefined,
         variant: "destructive",
       })
     } finally {
@@ -157,7 +159,7 @@ export function PromotePanel() {
     } catch (error) {
       toast({
         title: t("deleteFailed"),
-        description: error instanceof Error ? error.message : undefined,
+        description: error instanceof Error ? apiError(error.message) : undefined,
         variant: "destructive",
       })
     } finally {

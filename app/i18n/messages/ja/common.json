@@ -6,7 +6,9 @@
     "ok": "OK",
     "cancel": "キャンセル",
     "save": "保存",
-    "delete": "削除"
+    "delete": "削除",
+    "close": "閉じる",
+    "toggleTheme": "テーマを切り替え"
   },
   "nav": {
     "home": "ホーム",
@@ -15,6 +17,11 @@
     "logout": "ログアウト",
     "backToMailbox": "メールボックスに戻る"
   },
-  "github": "ソースコードを入手"
+  "github": "ソースコードを入手",
+  "copy": {
+    "success": "クリップボードにコピーしました",
+    "failed": "コピーに失敗しました",
+    "successTitle": "成功",
+    "failedTitle": "エラー"
+  }
 }
-

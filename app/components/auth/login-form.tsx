@@ -4,6 +4,7 @@ import { useCallback, useState } from "react"
 import { signIn } from "next-auth/react"
 import { useTranslations } from "next-intl"
 import { useToast } from "@/components/ui/use-toast"
+import { useApiError } from "@/hooks/use-api-error"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import {
@@ -49,6 +50,7 @@ export function LoginForm({ turnstile, registrationEnabled = true }: LoginFormPr
   const [turnstileResetCounter, setTurnstileResetCounter] = useState(0)
   const [activeTab, setActiveTab] = useState<"login" | "register">("login")
   const { toast } = useToast()
+  const apiError = useApiError()
   const t = useTranslations("auth.loginForm")
 
   const turnstileSiteKey = turnstile?.siteKey ?? ""
@@ -121,7 +123,7 @@ export function LoginForm({ turnstile, registrationEnabled = true }: LoginFormPr
       if (result?.error) {
         toast({
           title: t("toast.loginFailed"),
-          description: result.error,
+          description: apiError(result.error),
           variant: "destructive",
         })
         setLoading(false)
@@ -159,7 +161,7 @@ export function LoginForm({ turnstile, registrationEnabled = true }: LoginFormPr
       if (!response.ok) {
         toast({
           title: t("toast.registerFailed"),
-          description: data.error || t("toast.registerFailedDesc"),
+          description: data.error ? apiError(data.error) : t("toast.registerFailedDesc"),
           variant: "destructive",
         })
         setLoading(false)
@@ -178,7 +180,7 @@ export function LoginForm({ turnstile, registrationEnabled = true }: LoginFormPr
       if (result?.error) {
         toast({
           title: t("toast.loginFailed"),
-          description: result.error || t("toast.autoLoginFailed"),
+          description: t("toast.autoLoginFailed"),
           variant: "destructive",
         })
         setLoading(false)

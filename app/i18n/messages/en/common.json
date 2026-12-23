@@ -6,7 +6,9 @@
     "ok": "OK",
     "cancel": "Cancel",
     "save": "Save",
-    "delete": "Delete"
+    "delete": "Delete",
+    "close": "Close",
+    "toggleTheme": "Toggle theme"
   },
   "nav": {
     "home": "Home",
@@ -15,5 +17,11 @@
     "logout": "Logout",
     "backToMailbox": "Back to Mailbox"
   },
-  "github": "Get Source Code"
+  "github": "Get Source Code",
+  "copy": {
+    "success": "Copied to clipboard",
+    "failed": "Copy failed",
+    "successTitle": "Success",
+    "failedTitle": "Error"
+  }
 }

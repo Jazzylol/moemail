@@ -7,6 +7,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
 import { useTheme } from "next-themes"
 import { useToast } from "@/components/ui/use-toast"
+import { useApiError } from "@/hooks/use-api-error"
 import { ShareMessageDialog } from "./share-message-dialog"
 import { sanitizeEmailHtml } from "@/lib/sanitize-email"
 
@@ -40,6 +41,7 @@ export function MessageView({ emailId, messageId, messageType = 'received' }: Me
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const { theme } = useTheme()
   const { toast } = useToast()
+  const apiError = useApiError()
 
   useEffect(() => {
     const fetchMessage = async () => {
@@ -53,7 +55,8 @@ export function MessageView({ emailId, messageId, messageType = 'received' }: Me
         
         if (!response.ok) {
           const errorData = await response.json()
-          const errorMessage = (errorData as { error?: string }).error || t("loadError")
+          const rawError = (errorData as { error?: string }).error
+          const errorMessage = rawError ? apiError(rawError) : t("loadError")
           setError(errorMessage)
           toast({
             title: tList("error"),

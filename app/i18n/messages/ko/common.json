@@ -6,7 +6,9 @@
     "ok": "확인",
     "cancel": "취소",
     "save": "저장",
-    "delete": "삭제"
+    "delete": "삭제",
+    "close": "닫기",
+    "toggleTheme": "테마 전환"
   },
   "nav": {
     "home": "홈",
@@ -15,5 +17,11 @@
     "logout": "로그아웃",
     "backToMailbox": "메일함으로 돌아가기"
   },
-  "github": "소스 코드 받기"
+  "github": "소스 코드 받기",
+  "copy": {
+    "success": "클립보드에 복사되었습니다",
+    "failed": "복사 실패",
+    "successTitle": "성공",
+    "failedTitle": "오류"
+  }
 }

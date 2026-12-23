@@ -1,37 +1,30 @@
 "use client"
 
 import { useCallback } from "react"
+import { useTranslations } from "next-intl"
 import { useToast } from "@/components/ui/use-toast"
 
-interface UseCopyOptions {
-  successMessage?: string
-  errorMessage?: string
-}
-
-export function useCopy(options: UseCopyOptions = {}) {
+export function useCopy() {
   const { toast } = useToast()
-  const {
-    successMessage = "已复制到剪贴板",
-    errorMessage = "复制失败"
-  } = options
+  const t = useTranslations("common.copy")
 
   const copyToClipboard = useCallback(async (text: string) => {
     try {
       await navigator.clipboard.writeText(text)
       toast({
-        title: "成功",
-        description: successMessage
+        title: t("successTitle"),
+        description: t("success")
       })
       return true
     } catch {
       toast({
-        title: "错误",
-        description: errorMessage,
+        title: t("failedTitle"),
+        description: t("failed"),
         variant: "destructive"
       })
       return false
     }
-  }, [successMessage, errorMessage, toast])
+  }, [t, toast])
 
   return {
     copyToClipboard

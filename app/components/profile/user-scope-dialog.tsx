@@ -11,6 +11,7 @@ import { Label } from "@/components/ui/label"
 import { Switch } from "@/components/ui/switch"
 import { Textarea } from "@/components/ui/textarea"
 import { useToast } from "@/components/ui/use-toast"
+import { useApiError } from "@/hooks/use-api-error"
 import { useConfig } from "@/hooks/use-config"
 
 export interface UserScope {
@@ -30,6 +31,7 @@ export function UserScopeDialog({ user, onClose, onSaved }: UserScopeDialogProps
   const t = useTranslations("profile.promote")
   const { config } = useConfig()
   const { toast } = useToast()
+  const apiError = useApiError()
   const [username, setUsername] = useState("")
   const [password, setPassword] = useState("")
   const [domains, setDomains] = useState<string[]>(user?.scope?.domains ?? [])
@@ -69,7 +71,7 @@ export function UserScopeDialog({ user, onClose, onSaved }: UserScopeDialogProps
     } catch (error) {
       toast({
         title: t("scopeFailed"),
-        description: error instanceof Error ? error.message : undefined,
+        description: error instanceof Error ? apiError(error.message) : undefined,
         variant: "destructive",
       })
     } finally {

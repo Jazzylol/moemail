@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl"
 import { Button } from "@/components/ui/button"
 import { Zap, Eye, EyeOff } from "lucide-react"
 import { useToast } from "@/components/ui/use-toast"
+import { useApiError } from "@/hooks/use-api-error"
 import { Input } from "@/components/ui/input"
 import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
@@ -34,6 +35,7 @@ export function EmailServiceConfig() {
   const [loading, setLoading] = useState(false)
   const [showToken, setShowToken] = useState(false)
   const { toast } = useToast()
+  const apiError = useApiError()
 
   useEffect(() => {
     fetchConfig()
@@ -78,7 +80,7 @@ export function EmailServiceConfig() {
     } catch (error) {
       toast({
         title: t("saveFailed"),
-        description: error instanceof Error ? error.message : t("saveFailed"),
+        description: error instanceof Error ? apiError(error.message) : t("saveFailed"),
         variant: "destructive",
       })
     } finally {

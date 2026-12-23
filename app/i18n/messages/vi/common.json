@@ -6,7 +6,9 @@
     "ok": "OK",
     "cancel": "Hủy",
     "save": "Lưu",
-    "delete": "Xóa"
+    "delete": "Xóa",
+    "close": "Đóng",
+    "toggleTheme": "Đổi giao diện"
   },
   "nav": {
     "home": "Trang chủ",
@@ -15,5 +17,11 @@
     "logout": "Đăng xuất",
     "backToMailbox": "Quay lại hộp thư"
   },
-  "github": "Lấy mã nguồn"
+  "github": "Lấy mã nguồn",
+  "copy": {
+    "success": "Đã sao chép vào bộ nhớ tạm",
+    "failed": "Sao chép thất bại",
+    "successTitle": "Thành công",
+    "failedTitle": "Lỗi"
+  }
 }

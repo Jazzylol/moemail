@@ -8,6 +8,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Send } from "lucide-react"
 import { useToast } from "@/components/ui/use-toast"
+import { useApiError } from "@/hooks/use-api-error"
 import {
   Tooltip,
   TooltipContent,
@@ -31,6 +32,7 @@ export function SendDialog({ emailId, fromAddress, onSendSuccess }: SendDialogPr
   const [subject, setSubject] = useState("")
   const [content, setContent] = useState("")
   const { toast } = useToast()
+  const apiError = useApiError()
 
   const handleSend = async () => {
     if (!to.trim() || !subject.trim() || !content.trim()) {
@@ -54,7 +56,7 @@ export function SendDialog({ emailId, fromAddress, onSendSuccess }: SendDialogPr
         const data = await response.json()
         toast({
           title: tList("error"),
-          description: (data as { error: string }).error,
+          description: apiError((data as { error: string }).error),
           variant: "destructive"
         })
         return

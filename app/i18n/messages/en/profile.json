@@ -119,7 +119,11 @@
     "save": "Save Configuration",
     "saving": "Saving...",
     "saveSuccess": "Configuration saved successfully",
-    "saveFailed": "Failed to save configuration"
+    "saveFailed": "Failed to save configuration",
+    "registration": {
+      "enable": "Enable user registration",
+      "enableDescription": "When off, the sign-up entry is hidden and new registrations are rejected. Existing users are not affected."
+    }
   },
   "promote": {
     "title": "Role Management",

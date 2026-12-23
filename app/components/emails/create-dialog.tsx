@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Copy, Plus, RefreshCw } from "lucide-react"
 import { useToast } from "@/components/ui/use-toast"
+import { useApiError } from "@/hooks/use-api-error"
 import { nanoid } from "nanoid"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group"
 import { Label } from "@/components/ui/label"
@@ -30,6 +31,7 @@ export function CreateDialog({ onEmailCreated }: CreateDialogProps) {
   const [currentDomain, setCurrentDomain] = useState("")
   const [expiryTime, setExpiryTime] = useState(EXPIRY_OPTIONS[1].value.toString())
   const { toast } = useToast()
+  const apiError = useApiError()
   const { copyToClipboard } = useCopy()
 
   // 普通用户没有被授权任何域名时不能创建
@@ -67,7 +69,7 @@ export function CreateDialog({ onEmailCreated }: CreateDialogProps) {
         const data = await response.json()
         toast({
           title: tList("error"),
-          description: (data as { error: string }).error,
+          description: apiError((data as { error: string }).error),
           variant: "destructive"
         })
         return

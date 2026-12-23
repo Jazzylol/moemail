@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button"
 import { useThrottle } from "@/hooks/use-throttle"
 import { EMAIL_CONFIG } from "@/config"
 import { useToast } from "@/components/ui/use-toast"
+import { useApiError } from "@/hooks/use-api-error"
 import {
   AlertDialog,
   AlertDialogAction,
@@ -92,6 +93,7 @@ export function EmailList({ onEmailSelect, selectedEmailId }: EmailListProps) {
   const [total, setTotal] = useState(0)
   const [emailToDelete, setEmailToDelete] = useState<Email | null>(null)
   const { toast } = useToast()
+  const apiError = useApiError()
   // 视图模式：list=平铺（默认）；domain=按域名分组折叠（默认全部折叠）
   const [viewMode, setViewMode] = useState<ViewMode>("list")
   const [expandedDomains, setExpandedDomains] = useState<Set<string>>(new Set())
@@ -224,7 +226,7 @@ export function EmailList({ onEmailSelect, selectedEmailId }: EmailListProps) {
         const data = await response.json()
         toast({
           title: t("error"),
-          description: (data as { error: string }).error,
+          description: apiError((data as { error: string }).error),
           variant: "destructive"
         })
         return

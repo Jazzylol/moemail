@@ -119,7 +119,11 @@
     "save": "Lưu cấu hình",
     "saving": "Đang lưu...",
     "saveSuccess": "Đã lưu cấu hình",
-    "saveFailed": "Lưu cấu hình thất bại"
+    "saveFailed": "Lưu cấu hình thất bại",
+    "registration": {
+      "enable": "Cho phép đăng ký người dùng",
+      "enableDescription": "Khi tắt, mục đăng ký sẽ bị ẩn và mọi đăng ký mới bị từ chối. Người dùng hiện có không bị ảnh hưởng."
+    }
   },
   "promote": {
     "title": "Quản lý vai trò",

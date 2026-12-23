@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { useThrottle } from "@/hooks/use-throttle"
 import { EMAIL_CONFIG } from "@/config"
 import { useToast } from "@/components/ui/use-toast"
+import { useApiError } from "@/hooks/use-api-error"
 import { ShareMessageDialog } from "./share-message-dialog"
 import {
   AlertDialog,
@@ -63,6 +64,7 @@ export function MessageList({ email, messageType, onMessageSelect, selectedMessa
   const [total, setTotal] = useState(0)
   const [messageToDelete, setMessageToDelete] = useState<Message | null>(null)
   const { toast } = useToast()
+  const apiError = useApiError()
 
   // 当 messages 改变时更新 ref
   useEffect(() => {
@@ -157,7 +159,7 @@ export function MessageList({ email, messageType, onMessageSelect, selectedMessa
         const data = await response.json()
         toast({
           title: tList("error"),
-          description: (data as { error: string }).error,
+          description: apiError((data as { error: string }).error),
           variant: "destructive"
         })
         return
